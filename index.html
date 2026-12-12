@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Daily Pulse</title>
+<meta name="description" content="A simple daily habit checklist. Tick off habits each day and track your streaks.">
+<meta name="theme-color" content="#0d9488">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Daily Pulse">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f3f3ee;
+  --surface: #ffffff;
+  --surface-hover: #f9f9f6;
+  --text: #1a1a2e;
+  --text-2: #5f6775;
+  --text-3: #9ca3af;
+  --accent: #0d9488;
+  --accent-soft: #ccfbf1;
+  --accent-text: #ffffff;
+  --done: #10b981;
+  --done-soft: #d1fae5;
+  --danger: #ef4444;
+  --border: #e4e4de;
+  --shadow: 0 1px 3px rgba(0,0,0,0.05);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --font: 'DM Sans', system-ui, -apple-system, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1018;
+    --surface: #191c27;
+    --surface-hover: #21253a;
+    --text: #e6e6ec;
+    --text-2: #9ca3af;
+    --text-3: #636b78;
+    --accent: #2dd4bf;
+    --accent-soft: #0a2e2b;
+    --accent-text: #0e1018;
+    --done: #34d399;
+    --done-soft: #064e3b;
+    --danger: #f87171;
+    --border: #282c3a;
+    --shadow: 0 1px 4px rgba(0,0,0,0.3);
+    color-scheme: dark;
+  }
+  meta[name="theme-color"] { content: #0e1018; }
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-family:var(--font);font-size:16px;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--text);min-height:100vh;min-height:100dvh;padding:0 16px calc(16px + env(safe-area-inset-bottom,0));padding-top:env(safe-area-inset-top,0)}
+button{cursor:pointer;font-family:var(--font)}
+input{font-family:var(--font)}
+
+.app{max-width:460px;margin:0 auto;padding:24px 0 60px}
+
+.hdr{display:flex;align-items:center;gap:10px;margin-bottom:24px}
+.hdr h1{font-size:1.35rem;font-weight:700;letter-spacing:-0.02em;flex:1}
+.gear{width:36px;height:36px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text-2);font-size:1rem;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.gear:hover{background:var(--surface-hover)}
+
+.dnav{display:flex;align-items:center;gap:8px;margin-bottom:22px}
+.dnav-btn{width:34px;height:34px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-size:1rem;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.dnav-btn:hover{background:var(--surface-hover)}
+.dnav-mid{flex:1;text-align:center}
+.dnav-day{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.dnav-date{font-size:.92rem;font-weight:600;margin-top:1px}
+.dnav-today{font-size:.7rem;padding:4px 11px;border:1.5px solid var(--accent);border-radius:20px;background:transparent;color:var(--accent);font-weight:600;transition:all .15s}
+.dnav-today:hover{background:var(--accent);color:var(--accent-text)}
+.dnav-today.hide{display:none}
+
+.counter{text-align:center;margin-bottom:18px;font-size:.85rem;color:var(--text-2);font-variant-numeric:tabular-nums}
+.counter .n{font-weight:700;color:var(--accent);font-size:1rem}
+
+.list{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.habit{display:flex;align-items:center;gap:14px;padding:15px 18px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;user-select:none;-webkit-tap-highlight-color:transparent}
+.habit:last-child{border-bottom:none}
+.habit:hover{background:var(--surface-hover)}
+.habit.done{background:var(--done-soft)}
+
+.tick{width:24px;height:24px;border:2px solid var(--border);border-radius:7px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .18s;color:transparent}
+.habit.done .tick{background:var(--done);border-color:var(--done);color:#fff}
+.tick svg{width:14px;height:14px}
+
+.habit .name{flex:1;font-size:.95rem;font-weight:500;transition:color .15s}
+.habit.done .name{color:var(--text-2)}
+.habit .streak{font-size:.72rem;font-weight:700;color:var(--text-3);font-variant-numeric:tabular-nums}
+.habit.done .streak{color:var(--done)}
+
+.empty{text-align:center;padding:40px 20px;color:var(--text-3);font-size:.9rem}
+.empty button{margin-top:10px;padding:8px 18px;background:var(--accent);color:var(--accent-text);border:none;border-radius:var(--radius-sm);font-weight:600;font-size:.85rem}
+
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:100;display:none;align-items:flex-end;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--radius) var(--radius) 0 0;width:100%;max-width:460px;max-height:75vh;overflow-y:auto;padding:22px;padding-bottom:calc(22px + env(safe-area-inset-bottom,0));animation:slideUp .22s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.m-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.m-hdr h2{font-size:1.05rem;font-weight:700}
+.m-close{width:32px;height:32px;border:none;border-radius:50%;background:var(--bg);color:var(--text);font-size:1.1rem;display:flex;align-items:center;justify-content:center}
+.m-close:hover{background:var(--surface-hover)}
+.m-list{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.m-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg)}
+.m-item .m-nm{flex:1;font-size:.88rem;font-weight:500}
+.m-item .m-del{width:26px;height:26px;border:none;border-radius:50%;background:transparent;color:var(--text-3);font-size:.88rem;display:flex;align-items:center;justify-content:center}
+.m-item .m-del:hover{color:var(--danger);background:var(--surface-hover)}
+.m-add{display:flex;gap:7px}
+.m-add input{flex:1;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-size:.88rem}
+.m-add input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.m-add button{padding:9px 15px;background:var(--accent);color:var(--accent-text);border:none;border-radius:var(--radius-sm);font-weight:600;font-size:.83rem;white-space:nowrap}
+
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div style="text-align:center;padding:50px 20px;color:var(--text-3)">Loading&hellip;</div>
+</div>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="m-hdr"><h2>Manage Habits</h2><button class="m-close" id="mClose" aria-label="Close">&times;</button></div>
+    <div class="m-list" id="mList"></div>
+    <div class="m-add">
+      <input type="text" id="mInput" placeholder="New habit&hellip;" maxlength="40">
+      <button id="mAddBtn">Add</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+var curDate = today();
+var habits = [];
+var dayD = {};
+var streaks = {};
+var CHECK = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2.5 7.5 5.5 10.5 11.5 4"/></svg>';
+
+function today(){ return new Date().toISOString().slice(0,10) }
+function ds(d){ return d.toISOString().slice(0,10) }
+function shift(s,n){ var d=new Date(s+'T12:00:00'); d.setDate(d.getDate()+n); return ds(d) }
+function fmtDate(s){ var d=new Date(s+'T12:00:00'); var dn=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']; var mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return {day:dn[d.getDay()], disp:mn[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear()} }
+
+// ── Storage ──
+function load(key){ try{ var r=localStorage.getItem('dp_'+key); return r?JSON.parse(r):null }catch(e){ return null } }
+function save(key,val){ try{ localStorage.setItem('dp_'+key,JSON.stringify(val)) }catch(e){} }
+
+function loadCfg(){ var r=load('cfg'); habits=r&&r.habits?r.habits:defaultHabits(); save('cfg',{habits:habits}) }
+function saveCfg(){ save('cfg',{habits:habits}) }
+function loadDay(date){ var r=load('d_'+date); dayD=r||{}; renderList() }
+function saveDay(){ save('d_'+curDate, Object.assign({},dayD,{date:curDate})) }
+
+function defaultHabits(){
+  return [
+    {id:'h1',name:'Exercise',order:0},
+    {id:'h2',name:'Read',order:1},
+    {id:'h3',name:'Meditate',order:2},
+    {id:'h4',name:'Drink water',order:3},
+    {id:'h5',name:'Sleep 8h',order:4},
+    {id:'h6',name:'Journal',order:5}
+  ]
+}
+
+function calcStreaks(){
+  streaks={};var t=today(),all={};
+  for(var i=0;i<=30;i++){var d=shift(t,-i);var r=load('d_'+d);if(r)all[d]=r}
+  habits.forEach(function(h){
+    var s=0,td=all[t],done=td&&td.completions&&td.completions[h.id];
+    if(done){s=1;for(var i=1;i<=30;i++){var d=shift(t,-i),dd=all[d];if(dd&&dd.completions&&dd.completions[h.id])s++;else break}}
+    else{for(var i=1;i<=30;i++){var d=shift(t,-i),dd=all[d];if(dd&&dd.completions&&dd.completions[h.id])s++;else break}}
+    streaks[h.id]=s
+  })
+}
+
+// ── Render ──
+function renderApp(){
+  var a=document.getElementById('app');
+  a.innerHTML='<div class="hdr"><h1>Daily Pulse</h1><button class="gear" id="gear" aria-label="Manage habits">⚙</button></div>'
+    +'<div class="dnav"><button class="dnav-btn" id="pDay" aria-label="Previous day">‹</button><div class="dnav-mid"><div class="dnav-day" id="dDay"></div><div class="dnav-date" id="dDate"></div></div><button class="dnav-btn" id="nDay" aria-label="Next day">›</button><button class="dnav-today" id="tDay">Today</button></div>'
+    +'<div class="counter" id="ctr"></div>'
+    +'<div id="listWrap"></div>';
+  document.getElementById('pDay').addEventListener('click',function(){goDate(shift(curDate,-1))});
+  document.getElementById('nDay').addEventListener('click',function(){goDate(shift(curDate,1))});
+  document.getElementById('tDay').addEventListener('click',function(){goDate(today())});
+  document.getElementById('gear').addEventListener('click',openModal);
+  renderDateDisp();renderList()
+}
+
+function renderDateDisp(){
+  var f=fmtDate(curDate);
+  document.getElementById('dDay').textContent=f.day;
+  document.getElementById('dDate').textContent=f.disp;
+  document.getElementById('tDay').className='dnav-today'+(curDate===today()?' hide':'')
+}
+
+function renderList(){
+  var w=document.getElementById('listWrap');if(!w)return;
+  if(!habits.length){w.innerHTML='<div class="empty">No habits yet.<br><button id="emptyAdd">Add your first habit</button></div>';
+    document.getElementById('emptyAdd').addEventListener('click',openModal);renderCounter();return}
+  var comp=dayD.completions||{};
+  var html='<div class="list">';
+  habits.forEach(function(h){
+    var d=comp[h.id]?true:false;
+    html+='<div class="habit'+(d?' done':'')+'" data-id="'+h.id+'">'
+      +'<div class="tick">'+CHECK+'</div>'
+      +'<div class="name"></div>'
+      +(streaks[h.id]>0?'<div class="streak">'+streaks[h.id]+'d</div>':'')
+      +'</div>'
+  });
+  html+='</div>';
+  w.innerHTML=html;
+  w.querySelectorAll('.habit').forEach(function(el){
+    var id=el.getAttribute('data-id');
+    var h=habits.find(function(x){return x.id===id});
+    if(h)el.querySelector('.name').textContent=h.name;
+    el.addEventListener('click',function(){toggle(id)})
+  });
+  renderCounter()
+}
+
+function renderCounter(){
+  var el=document.getElementById('ctr');if(!el)return;
+  if(!habits.length){el.textContent='';return}
+  var comp=dayD.completions||{},done=0;
+  habits.forEach(function(h){if(comp[h.id])done++});
+  el.innerHTML='<span class="n">'+done+'</span> / '+habits.length+' done'
+}
+
+// ── Actions ──
+function toggle(id){
+  if(!dayD.completions)dayD.completions={};
+  dayD.completions[id]=!dayD.completions[id];
+  saveDay();calcStreaks();renderList()
+}
+
+function goDate(d){curDate=d;dayD={};renderDateDisp();loadDay(curDate)}
+
+// ── Modal ──
+function openModal(){document.getElementById('modal').classList.add('open');renderMList();document.getElementById('mInput').focus()}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+function renderMList(){
+  var l=document.getElementById('mList');l.innerHTML='';
+  habits.forEach(function(h){
+    var it=document.createElement('div');it.className='m-item';
+    var nm=document.createElement('span');nm.className='m-nm';nm.textContent=h.name;it.appendChild(nm);
+    var dl=document.createElement('button');dl.className='m-del';dl.textContent='×';dl.setAttribute('aria-label','Delete '+h.name);dl.addEventListener('click',function(){rmHabit(h.id)});it.appendChild(dl);
+    l.appendChild(it)
+  })
+}
+function addHabit(){var inp=document.getElementById('mInput'),nm=inp.value.trim();if(!nm)return;
+  habits.push({id:'h'+Date.now(),name:nm,order:habits.length});inp.value='';saveCfg();renderMList();renderList()}
+function rmHabit(id){habits=habits.filter(function(h){return h.id!==id});saveCfg();renderMList();renderList()}
+
+document.getElementById('mClose').addEventListener('click',closeModal);
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===e.currentTarget)closeModal()});
+document.getElementById('mAddBtn').addEventListener('click',addHabit);
+document.getElementById('mInput').addEventListener('keydown',function(e){if(e.key==='Enter')addHabit()});
+
+// ── Init ──
+loadCfg();calcStreaks();renderApp();loadDay(curDate);
+
+// ── Service Worker ──
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+})();
+</script>
+</body>
+</html>
